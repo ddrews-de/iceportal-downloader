@@ -4,6 +4,7 @@ from pprint import pprint as pp
 import urllib
 import config as cfg
 import os
+from create_metadata import write_metadata
 
 
 def createFolder(directory):
@@ -85,7 +86,7 @@ def downloadAudiobook(title):
         count2 = count2+1
         jsonFilePath2 = "audiobooks/{}/{}.{}.json".format(titleshort, titleshort, str(count2))
         with open(jsonFilePath2, "w") as jsonFile:
-	        jsonFile.write(json.dumps(json_data2, indent=4))
+            jsonFile.write(json.dumps(json_data2, indent=4))
         # print("url:{}, path:{}".format(url, path))
         downloadPath.append(path)
 
@@ -210,3 +211,5 @@ createFolder('./audiobooks')
 # download all audibooks
 for book in audiobooks:
     downloadAudiobook(str(book))
+    # metadata.json for Audiobookshelf (an existing one is kept)
+    write_metadata("audiobooks/{}".format(str(book).split("/")[2]))
