@@ -21,6 +21,14 @@ It will run even on Android in Termux.
 6. python main.py
 7. enjoy
 
+### Usage options
+
+By default, `python main.py` downloads both newspapers/magazines and audiobooks. You can limit the download with CLI flags:
+
+* `python main.py --newspapers` (or `-n`, `--pdfs`, `--zeitungen`) – download newspapers and magazines (Zeitungskiosk) only
+* `python main.py --audiobooks` (or `-a`) – download audiobooks only
+* `python main.py --help` – show all options
+
 ## Audiobookshelf metadata
 
 main.py writes a `metadata.json` (Audiobookshelf format: title, series, authors, narrators, chapters, ...) into every downloaded audiobook folder.

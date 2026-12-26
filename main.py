@@ -1,3 +1,4 @@
+import argparse
 import requests
 import json
 from pprint import pprint as pp
@@ -212,26 +213,49 @@ def downloadPDF(title):
     with open(fileDonePath, "w") as code:
             code.write("done")
 
-# MAIN
-# test if iceportal is reachable
-if not testIcePortalReachable():
-    print("Iceportal not reachable")
-    exit()
-# extract all audiobooks
-PDFs = getAllPDFs()
-createFolder('./zeitungskiosk')
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Download newspapers/magazines and audiobooks from the DB ICE Portal."
+    )
+    parser.add_argument(
+        "-n", "--newspapers", "--pdfs", "--zeitungen",
+        dest="newspapers",
+        action="store_true",
+        help="Download newspapers and magazines (Zeitungskiosk) only.",
+    )
+    parser.add_argument(
+        "-a", "--audiobooks",
+        dest="audiobooks",
+        action="store_true",
+        help="Download audiobooks (Hörbücher) only.",
+    )
+    return parser.parse_args()
 
-# download all audibooks
-for PDF in PDFs:
-    downloadPDF(str(PDF))
 
-# MAIN
-# extract all audiobooks
-audiobooks = getAllAudiobooks()
-createFolder('./audiobooks')
+def main():
+    args = parse_args()
+    download_newspapers = args.newspapers or not args.audiobooks
+    download_audiobooks = args.audiobooks or not args.newspapers
 
-# download all audibooks
-for book in audiobooks:
-    downloadAudiobook(str(book))
-    # metadata.json for Audiobookshelf (an existing one is kept)
-    write_metadata("audiobooks/{}".format(str(book).split("/")[2]))
+    # test if iceportal is reachable
+    if not testIcePortalReachable():
+        print("Iceportal not reachable")
+        exit()
+
+    if download_newspapers:
+        PDFs = getAllPDFs()
+        createFolder('./zeitungskiosk')
+        for PDF in PDFs:
+            downloadPDF(str(PDF))
+
+    if download_audiobooks:
+        audiobooks = getAllAudiobooks()
+        createFolder('./audiobooks')
+        for book in audiobooks:
+            downloadAudiobook(str(book))
+            # metadata.json for Audiobookshelf (an existing one is kept)
+            write_metadata("audiobooks/{}".format(str(book).split("/")[2]))
+
+
+if __name__ == "__main__":
+    main()
