@@ -34,6 +34,7 @@ By default, `python main.py` downloads both newspapers/magazines and audiobooks.
 main.py writes a `metadata.json` (Audiobookshelf format: title, series, authors, narrators, chapters, ...) into every downloaded audiobook folder.
 For folders that were downloaded before, run `python create_metadata.py [audiobooks]`.
 Existing `metadata.json` files are kept; use `--force` to overwrite them.
+Pass `--asin` (when online, outside WifionICE) to look up missing ASINs via the public Audible catalog API (`api.audible.de`, with `co.uk`/`com` fallback for English titles). With `--asin` alone, existing `metadata.json` files only have a missing `asin` filled in; combine with `--force` to regenerate everything.
 
 ## Setup Termux on Android
 
