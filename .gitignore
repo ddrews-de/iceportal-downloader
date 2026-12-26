@@ -109,3 +109,5 @@ zeitungskiosk/
 hoerbuecher.json
 ab_die_narbenmutter.json
 .qodo
+RequestData.json
+RequestHeader.txt
