@@ -32,8 +32,13 @@ def getAllAudiobooks():
     json_data = json.loads(response.text)
     items = json_data["teaserGroups"][0]["items"]
     for item in items:
-        name = str(item["navigation"]["href"])
-        itemtype = str(item["subtitle"])
+        if item.get("type") == "adCard":
+            continue
+        nav = item.get("navigation")
+        if not nav or "href" not in nav:
+            continue
+        name = str(nav["href"])
+        itemtype = str(item.get("subtitle", ""))
         startwith = name[:4]
         
         # check if itemtype is not Podcast
@@ -139,8 +144,14 @@ def getAllPDFs():
     json_data = json.loads(response.text)
     items = json_data["teaserGroups"][0]["items"]
     for item in items:
-        name = str(item["navigation"]["href"])
-        # check if itemtype is not Podcast
+        if item.get("type") == "adCard":
+            continue
+        nav = item.get("navigation")
+        if not nav or "href" not in nav:
+            continue
+        name = str(nav["href"])
+        if name.startswith("http"):
+            continue
         PDFs.append(name)
 
     return PDFs
@@ -154,8 +165,12 @@ def downloadPDF(title):
     responseChapter = requests.get(url, headers=cfg.headers, cookies=cfg.cookies)
     # extract chapters
     json_data = json.loads(responseChapter.text)
-    itemurl = str(json_data["navigation"]["href"])
-    itemdate = str(json_data["date"])
+    nav = json_data.get("navigation")
+    if not nav or "href" not in nav:
+        print("Skipping PDF without download link: {}".format(title))
+        return
+    itemurl = str(nav["href"])
+    itemdate = str(json_data.get("date", "unknown"))
     # titleshort = str(json_data["title"])
     titlefolder = title.split("/")[-1]
     filePath = 'zeitungskiosk/{}'.format(titlefolder)
