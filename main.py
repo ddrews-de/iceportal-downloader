@@ -67,14 +67,21 @@ def downloadAudiobook(title):
     # extract chapters
     json_data = json.loads(responseChapter.text)
     
-    playlist = json_data["files"]
+    playlist = json_data.get("files")
+    if not playlist:
+        print("Skipping audiobook without files: {}".format(title))
+        return
 
-    itemcover = str(json_data["picture"]["src"])
-    urlcover = "https://iceportal.de/{}".format(itemcover)
-    imgsavePath = "audiobooks/{}/cover.jpg".format(titleshort)
-    imgdata = requests.get(urlcover)
-    with open(imgsavePath, "wb+") as imgcode:
-        imgcode.write(imgdata.content)
+    picture = json_data.get("picture") or {}
+    itemcover = picture.get("src")
+    if not itemcover and picture.get("images"):
+        itemcover = picture["images"][0].get("src")
+    if itemcover:
+        urlcover = "https://iceportal.de/{}".format(str(itemcover).lstrip("/"))
+        imgsavePath = "audiobooks/{}/cover.jpg".format(titleshort)
+        imgdata = requests.get(urlcover)
+        with open(imgsavePath, "wb+") as imgcode:
+            imgcode.write(imgdata.content)
    
     # extract downloadPath for each chapter
     downloadPath = []
