@@ -5,6 +5,7 @@ from pprint import pprint as pp
 import urllib
 import config as cfg
 import os
+import re
 from create_metadata import write_metadata
 
 
@@ -144,6 +145,29 @@ def downloadAudiobook(title):
     with open(doneFilePath, "w") as doneFile:
         doneFile.write("done")
 
+def padTrackNumbers(folder):
+    """Rename <slug>_1.mp3 to <slug>_01.mp3 / <slug>_001.mp3 so that the files sort correctly."""
+    if not os.path.isdir(folder):
+        return
+    slug = os.path.basename(os.path.normpath(folder))
+    pattern = re.compile(re.escape(slug) + r"_(\d+)(\.\w+)")
+    tracks = [m for m in map(pattern.fullmatch, os.listdir(folder)) if m]
+    if not tracks:
+        return
+
+    # number of digits of the highest track number, books with up to 9 tracks stay unchanged
+    width = max(len(str(int(m.group(1)))) for m in tracks)
+    for m in tracks:
+        newName = "{}_{}{}".format(slug, m.group(1).zfill(width), m.group(2))
+        if newName == m.group(0):
+            continue
+        newPath = os.path.join(folder, newName)
+        if os.path.exists(newPath):
+            print("Not renamed, file already exists: {}".format(newPath))
+            continue
+        os.rename(os.path.join(folder, m.group(0)), newPath)
+
+
 def getAllPDFs():
     PDFs = []
     url = "https://iceportal.de/api1/rs/page/zeitungskiosk"
@@ -253,8 +277,11 @@ def main():
         createFolder('./audiobooks')
         for book in audiobooks:
             downloadAudiobook(str(book))
+            folder = "audiobooks/{}".format(str(book).split("/")[2])
+            # only after the download: resuming relies on the unpadded names
+            padTrackNumbers(folder)
             # metadata.json for Audiobookshelf (an existing one is kept)
-            write_metadata("audiobooks/{}".format(str(book).split("/")[2]))
+            write_metadata(folder)
 
 
 if __name__ == "__main__":

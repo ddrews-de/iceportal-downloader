@@ -29,6 +29,10 @@ By default, `python main.py` downloads both newspapers/magazines and audiobooks.
 * `python main.py --audiobooks` (or `-a`) – download audiobooks only
 * `python main.py --help` – show all options
 
+### Audiobook file names
+
+After an audiobook has been downloaded, its track numbers are padded with leading zeros (`_01`, `_001`, ...) if it has more than nine tracks, so the files sort correctly everywhere.
+
 ## Audiobookshelf metadata
 
 main.py writes a `metadata.json` (Audiobookshelf format: title, series, authors, narrators, chapters, ...) into every downloaded audiobook folder.
